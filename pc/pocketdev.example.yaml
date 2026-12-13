@@ -1,0 +1,39 @@
+# PocketDev config. Copy this file to pocketdev.yaml and change it for your PC.
+# Only the commands written here can be run from the phone.
+
+pc_name: My Laptop      # name shown in the app
+port: 8765              # port PocketDev uses on this PC
+bind: tailscale         # phone connects over Tailscale only (keep this)
+
+# Optional: the name you gave your VS Code tunnel (see README).
+# The app then shows a button that opens VS Code in the phone browser.
+# vscode_tunnel: my-laptop
+
+projects:
+  - name: My API
+    path: C:\Users\you\code\my-api
+    services:                       # keep running until you stop them
+      - name: Backend
+        cmd: .venv\Scripts\uvicorn main:app --reload --port 8000
+        port: 8000                  # lets the app open a preview
+      - name: Claude (phone sessions)
+        cmd: claude remote-control --name "My API"
+        restart: true               # start again if it stops by itself
+    tasks:                          # run once and finish
+      - name: Install packages
+        cmd: .venv\Scripts\pip install -r requirements.txt
+      - name: Run tests
+        cmd: .venv\Scripts\pytest -q
+      - name: Git pull
+        cmd: git pull
+
+  - name: My mobile web app
+    path: C:\Users\you\code\my-web
+    services:
+      - name: Vite dev server
+        cmd: npm run dev
+        port: 5173
+        auto_start: false           # true starts it when PocketDev starts
+    tasks:
+      - name: npm install
+        cmd: npm install
